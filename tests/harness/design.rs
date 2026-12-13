@@ -779,3 +779,22 @@ fn pinned_dark_matches_the_dark_scheme() {
     assert!(!tokens(dark).is_empty());
     assert_eq!(tokens(dark), tokens(pinned), "pinned Dark differs from the dark scheme");
 }
+
+#[test]
+fn code_blocks_take_focus() {
+    // A keyboard scrolls what has focus, and Safari doesn't make a box that
+    // overflows focusable on its own (ADR 2026-12-12-keyboard-scrollable-code-blocks).
+    let mut blocks = 0;
+    for (p, html) in html_files() {
+        for (i, _) in html.match_indices("<pre") {
+            blocks += 1;
+            assert!(
+                html[i..].starts_with("<pre tabindex=\"0\">"),
+                "{}: {}",
+                p.display(),
+                &html[i..i + html[i..].find('>').unwrap() + 1]
+            );
+        }
+    }
+    assert!(blocks > 0, "no code blocks in the vault to check");
+}

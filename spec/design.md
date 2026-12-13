@@ -71,6 +71,10 @@ Each item is enforced by `tests/harness/design.rs`.
 - **User preferences honoured.** The stylesheet responds to
   `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast` and
   `forced-colors`.
+- **Code blocks take focus.** Every `<pre>` from a note's code has
+  `tabindex="0"`, so a keyboard can reach and scroll one that runs wider
+  than the screen, in Safari too
+  (ADR 2026-12-12-keyboard-scrollable-code-blocks).
 - **Always-visible focus.** `:focus-visible` draws the system's yellow halo
   plus ink ring (`--focus-outline`), with a real outline in forced colours.
 - **Header.** Every page's header shows the site title, linking home, with
