@@ -65,12 +65,14 @@ Each item is enforced by `tests/harness/design.rs`.
 - **Design tokens.** The stylesheet defines the system's semantic colour
   tokens (`--text-1`, `--text-2`, `--text-link`, `--surface-page`,
   `--surface-sunken`, `--border-strong`, `--border-subtle`, `--focus-halo`,
-  `--focus-ring`) for light, and redefines them under
-  `@media (prefers-color-scheme: dark)`. Rules use semantic tokens, not
+  `--focus-ring`) once each, as `light-dark(<light>, <dark>)`, beside
+  `color-scheme: light dark` on `:root`; no media query switches colours.
+  Picking Light or Dark sets `color-scheme` to that scheme alone
+  (ADR 2026-12-12-light-dark-colour-tokens). Rules use semantic tokens, not
   primitives.
-- **User preferences honoured.** The stylesheet responds to
-  `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast` and
-  `forced-colors`.
+- **User preferences honoured.** The stylesheet follows the operating
+  system's light or dark setting through `color-scheme`, and responds to
+  `prefers-reduced-motion`, `prefers-contrast` and `forced-colors`.
 - **Always-visible focus.** `:focus-visible` draws the system's yellow halo
   plus ink ring (`--focus-outline`), with a real outline in forced colours.
 - **Header.** Every page's header shows the site title, linking home, with
