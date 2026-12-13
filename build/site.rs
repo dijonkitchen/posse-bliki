@@ -1311,6 +1311,11 @@ pub fn build_site(content: &Path, out: &Path, site: &Config) -> Result<(), Strin
         // `[text](mailto:)` with no address emails the author, so content
         // never spells the address out (ADR 2026-11-06-coded-email).
         let html = html.replace("href=\"mailto:\"", &format!("href=\"{}\"", coded_mailto(site)));
+        // A code block wider than the screen scrolls sideways, and Safari,
+        // unlike Chrome and Firefox, lets a keyboard reach it only with a
+        // tabindex (ADR 2026-12-12-keyboard-scrollable-code-blocks). Content
+        // holds no raw HTML, so every <pre> here is a code block.
+        let html = html.replace("<pre>", "<pre tabindex=\"0\">");
         n.content_html = prepare_images(&html, content, &n.rel)?;
     }
 
