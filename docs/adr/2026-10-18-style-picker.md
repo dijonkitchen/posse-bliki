@@ -5,7 +5,8 @@
   Blueprint removed by [2026-10-22-star-trek-style](2026-10-22-star-trek-style.md);
   Broadsheet restyled after the FT by [2026-10-22-ft-solarized-and-editor-styles](2026-10-22-ft-solarized-and-editor-styles.md);
   script moved into `<head>` by [2026-10-30-style-before-first-paint](2026-10-30-style-before-first-paint.md);
-  script and house style inline in every page since [2026-11-11-inline-house-style-and-script](2026-11-11-inline-house-style-and-script.md)
+  script and house style inline in every page since [2026-11-11-inline-house-style-and-script](2026-11-11-inline-house-style-and-script.md);
+  Dark's copy of the dark tokens replaced by `light-dark()` in [2026-12-12-light-dark-colour-tokens](2026-12-12-light-dark-colour-tokens.md)
 - Decided by: JC, asking for a CSS Zen Garden style theme selector, then
   for it to be a dropdown like a light and dark mode picker, with minimal
   JavaScript so the choice works across pages, and without needing

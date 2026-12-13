@@ -17,8 +17,6 @@ const SEMANTIC_TOKENS: &[&str] = &[
     "--focus-ring",
 ];
 
-const DARK_QUERY: &str = "@media (prefers-color-scheme: dark) {";
-
 fn html_files() -> &'static [(std::path::PathBuf, String)] {
     let files = pages();
     assert!(files.len() >= 4, "expected several HTML files, got {}", files.len());
@@ -57,14 +55,6 @@ fn attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
 fn rule_after<'a>(css: &'a str, from: usize, selector: &str) -> Option<&'a str> {
     let start = from + css[from..].find(&format!("{selector} {{"))? + selector.len() + 2;
     Some(&css[start..start + css[start..].find('}')?])
-}
-
-/// Split the stylesheet at the dark-mode block: (everything before, the block's body).
-fn light_and_dark(css: &str) -> (&str, &str) {
-    let start = css.find(DARK_QUERY).expect("no prefers-color-scheme: dark block");
-    let body = &css[start + DARK_QUERY.len()..];
-    let end = body.find("\n}").expect("unclosed dark block");
-    (&css[..start], &body[..end])
 }
 
 #[test]
@@ -206,19 +196,42 @@ fn fallback_fonts_are_metric_matched() {
 
 #[test]
 fn semantic_tokens_light_and_dark() {
+    // Each token is written once, its light and dark values side by side in
+    // light-dark(), so there is no second copy of the dark palette to drift
+    // (ADR 2026-12-12-light-dark-colour-tokens). The focus halo is the same
+    // yellow in both.
     let css = css();
-    let (light, dark) = light_and_dark(&css);
+    let start = css
+        .find(":root {\n  color-scheme: light dark;")
+        .expect("no :root rule with color-scheme: light dark");
+    let tokens = &css[start..start + css[start..].find('}').expect("unclosed :root rule")];
     for token in SEMANTIC_TOKENS {
-        assert!(light.contains(&format!("{token}:")), "{token} missing in light");
-        assert!(dark.contains(&format!("{token}:")), "{token} missing in dark");
+        let key = format!("{token}:");
+        let value = tokens
+            .lines()
+            .map(str::trim)
+            .find_map(|l| l.strip_prefix(key.as_str()))
+            .unwrap_or_else(|| panic!("{token} missing beside color-scheme"));
+        if *token != "--focus-halo" {
+            assert!(value.trim().starts_with("light-dark("), "{token}:{value}");
+        }
     }
+    assert!(
+        !css.contains("prefers-color-scheme"),
+        "a media query is switching colours again; use light-dark()"
+    );
 }
 
 #[test]
 fn user_preferences_honoured() {
     let css = css();
+    // Dark follows the operating system through the root's color-scheme,
+    // `light dark` (ADR 2026-12-12-light-dark-colour-tokens).
+    assert!(
+        css.contains(":root {\n  color-scheme: light dark;"),
+        "no color-scheme: light dark on :root"
+    );
     for query in [
-        "prefers-color-scheme: dark",
         "prefers-reduced-motion: reduce",
         "prefers-contrast: more",
         "forced-colors: active",
@@ -759,23 +772,13 @@ fn round_gradients_stay_round() {
 }
 
 #[test]
-fn pinned_dark_matches_the_dark_scheme() {
+fn picking_light_or_dark_pins_the_scheme() {
+    // Light and Dark override the operating system by pinning color-scheme;
+    // light-dark() follows it (ADR 2026-12-12-light-dark-colour-tokens).
     let css = css();
-    let (_, dark) = light_and_dark(&css);
-    let pinned = rule_after(
-        &css,
-        0,
-        ":root:is([data-style=\"dark\"], :has(#style [value=\"dark\"]:checked))",
-    )
-    .expect("no pinned dark rule");
-    let tokens = |block: &str| -> Vec<String> {
-        block
-            .lines()
-            .map(str::trim)
-            .filter(|l| l.starts_with("--"))
-            .map(String::from)
-            .collect()
-    };
-    assert!(!tokens(dark).is_empty());
-    assert_eq!(tokens(dark), tokens(pinned), "pinned Dark differs from the dark scheme");
+    for scheme in ["light", "dark"] {
+        let selector = format!(":root:is([data-style=\"{scheme}\"], :has(#style [value=\"{scheme}\"]:checked))");
+        let rule = rule_after(&css, 0, &selector).unwrap_or_else(|| panic!("no rule for picked {scheme}"));
+        assert_eq!(rule.trim(), format!("color-scheme: {scheme};"));
+    }
 }

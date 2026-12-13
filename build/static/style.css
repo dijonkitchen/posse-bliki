@@ -118,67 +118,35 @@
   }
 }
 
-/* --- colour: semantic (light). Text pairs meet WCAG AAA 7:1. --- */
+/* --- colour: semantic. Text pairs meet WCAG AAA 7:1. --- */
+/* Each token is light-dark(light, dark), written once; the root's
+   color-scheme picks the half. It follows the operating system unless the
+   style picker says Light or Dark (ADR 2026-12-12-light-dark-colour-tokens).
+   Dark accents at L 0.795, tints at L 0.28. */
 :root {
-  --text-1: var(--ink-900);
-  --text-2: var(--ink-700);
-  --text-link: var(--blue-700);
-  --text-link-hover: var(--blue-900);
-  --surface-page: var(--paper);
-  --surface-card: var(--white);
-  --surface-sunken: var(--sand-50);
-  --surface-selected: var(--blue-50);
-  --border-strong: var(--ink-500);
-  --border-subtle: var(--sand-200);
-  --focus-halo: var(--yellow-focus);
-  --focus-ring: var(--ink-900);
-  --badge-neutral-bg: var(--sand-100);
-  --badge-neutral-border: var(--sand-200);
   color-scheme: light dark;
-}
-/* Dark follows the operating system, unless the style picker says Light.
-   Accents at L 0.795, tints at L 0.28. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-style="light"], :has(#style [value="light"]:checked)) {
-    --text-1: oklch(0.943 0.007 88.6);
-    --text-2: oklch(0.808 0.009 91.5);
-    --text-link: oklch(0.795 0.104 253.8);
-    --text-link-hover: oklch(0.889 0.055 255.2);
-    --surface-page: oklch(0.204 0.009 264.4);
-    --surface-card: oklch(0.251 0.012 264.3);
-    --surface-sunken: oklch(0.181 0.007 258.4);
-    --surface-selected: oklch(0.286 0.044 255.6);
-    --border-strong: oklch(0.704 0.016 260.7);
-    --border-subtle: oklch(0.336 0.015 264.3);
-    --focus-halo: oklch(0.879 0.162 90.9);
-    --focus-ring: oklch(1 0 0);
-    --badge-neutral-bg: oklch(0.3 0.014 261.7);
-    --badge-neutral-border: oklch(0.367 0.017 262.3);
-  }
+  --text-1: light-dark(var(--ink-900), oklch(0.943 0.007 88.6));
+  --text-2: light-dark(var(--ink-700), oklch(0.808 0.009 91.5));
+  --text-link: light-dark(var(--blue-700), oklch(0.795 0.104 253.8));
+  --text-link-hover: light-dark(var(--blue-900), oklch(0.889 0.055 255.2));
+  --surface-page: light-dark(var(--paper), oklch(0.204 0.009 264.4));
+  --surface-card: light-dark(var(--white), oklch(0.251 0.012 264.3));
+  --surface-sunken: light-dark(var(--sand-50), oklch(0.181 0.007 258.4));
+  --surface-selected: light-dark(var(--blue-50), oklch(0.286 0.044 255.6));
+  --border-strong: light-dark(var(--ink-500), oklch(0.704 0.016 260.7));
+  --border-subtle: light-dark(var(--sand-200), oklch(0.336 0.015 264.3));
+  --focus-halo: var(--yellow-focus);
+  --focus-ring: light-dark(var(--ink-900), oklch(1 0 0));
+  --badge-neutral-bg: light-dark(var(--sand-100), oklch(0.3 0.014 261.7));
+  --badge-neutral-border: light-dark(var(--sand-200), oklch(0.367 0.017 262.3));
 }
 /* The style picker (ADR 2026-10-18-style-picker): Light and Dark override the
-   operating system. Dark repeats the tokens above; a harness test keeps the
-   two in step. Every style also matches <html data-style>, which
-   style-picker.js sets from <head> before the picker exists, so a picked
-   style is in place at first paint (ADR 2026-10-30-style-before-first-paint). */
+   operating system by pinning color-scheme. Every style also matches
+   <html data-style>, which style-picker.js sets from <head> before the
+   picker exists, so a picked style is in place at first paint
+   (ADR 2026-10-30-style-before-first-paint). */
 :root:is([data-style="light"], :has(#style [value="light"]:checked)) { color-scheme: light; }
-:root:is([data-style="dark"], :has(#style [value="dark"]:checked)) {
-  color-scheme: dark;
-  --text-1: oklch(0.943 0.007 88.6);
-  --text-2: oklch(0.808 0.009 91.5);
-  --text-link: oklch(0.795 0.104 253.8);
-  --text-link-hover: oklch(0.889 0.055 255.2);
-  --surface-page: oklch(0.204 0.009 264.4);
-  --surface-card: oklch(0.251 0.012 264.3);
-  --surface-sunken: oklch(0.181 0.007 258.4);
-  --surface-selected: oklch(0.286 0.044 255.6);
-  --border-strong: oklch(0.704 0.016 260.7);
-  --border-subtle: oklch(0.336 0.015 264.3);
-  --focus-halo: oklch(0.879 0.162 90.9);
-  --focus-ring: oklch(1 0 0);
-  --badge-neutral-bg: oklch(0.3 0.014 261.7);
-  --badge-neutral-border: oklch(0.367 0.017 262.3);
-}
+:root:is([data-style="dark"], :has(#style [value="dark"]:checked)) { color-scheme: dark; }
 
 /* --- type: 18px base, ~1.25 ratio, nothing below 16px --- */
 :root {
