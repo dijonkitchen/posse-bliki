@@ -776,11 +776,33 @@ fn picking_light_or_dark_pins_the_scheme() {
     // Light and Dark override the operating system by pinning color-scheme;
     // light-dark() follows it (ADR 2026-12-12-light-dark-colour-tokens).
     let css = css();
-    for scheme in ["light", "dark"] {
-        let selector = format!(":root:is([data-style=\"{scheme}\"], :has(#style [value=\"{scheme}\"]:checked))");
-        let rule = rule_after(&css, 0, &selector).unwrap_or_else(|| panic!("no rule for picked {scheme}"));
+    for (style, scheme) in [("light", "only light"), ("dark", "dark")] {
+        let selector = format!(":root:is([data-style=\"{style}\"], :has(#style [value=\"{style}\"]:checked))");
+        let rule = rule_after(&css, 0, &selector).unwrap_or_else(|| panic!("no rule for picked {style}"));
         assert_eq!(rule.trim(), format!("color-scheme: {scheme};"));
     }
+}
+
+#[test]
+fn light_styles_stay_light() {
+    // A style that is light alone says `only light`, or Safari's Adaptive
+    // Dark Mode repaints the page dark (ADR 2026-12-19-light-styles-stay-light).
+    let mut sheets = vec![("style".to_string(), css())];
+    sheets.extend(themes());
+    let mut light = 0;
+    for (name, css) in sheets {
+        for (at, _) in css.match_indices("color-scheme:") {
+            if css[..at].ends_with("prefers-") {
+                continue;
+            }
+            let value = css[at + "color-scheme:".len()..].split(';').next().unwrap().trim();
+            if value.contains("light") && !value.contains("dark") {
+                light += 1;
+                assert_eq!(value, "only light", "{name}.css");
+            }
+        }
+    }
+    assert!(light > 1, "expected Light and the light themes");
 }
 
 #[test]

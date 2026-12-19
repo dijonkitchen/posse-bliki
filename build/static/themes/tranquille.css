@@ -11,7 +11,7 @@
  */
 :root:is([data-style="tranquille"], :has(#style [value="tranquille"]:checked)) {
   /* Rice paper and moss, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #263022;
   --text-2: #3f4a39;
   --text-link: #3b4f1d;

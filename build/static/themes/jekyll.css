@@ -12,7 +12,7 @@
  */
 :root:is([data-style="jekyll"], :has(#style [value="jekyll"]:checked)) {
   /* The 2015 default, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #111111;
   --text-2: #424242;
   --text-link: #174a8f;

@@ -141,11 +141,13 @@
   --badge-neutral-border: light-dark(var(--sand-200), oklch(0.367 0.017 262.3));
 }
 /* The style picker (ADR 2026-10-18-style-picker): Light and Dark override the
-   operating system by pinning color-scheme. Every style also matches
+   operating system by pinning color-scheme. Light, like every light theme,
+   says "only", or Safari's Adaptive Dark Mode repaints it dark
+   (ADR 2026-12-19-light-styles-stay-light). Every style also matches
    <html data-style>, which style-picker.js sets from <head> before the
    picker exists, so a picked style is in place at first paint
    (ADR 2026-10-30-style-before-first-paint). */
-:root:is([data-style="light"], :has(#style [value="light"]:checked)) { color-scheme: light; }
+:root:is([data-style="light"], :has(#style [value="light"]:checked)) { color-scheme: only light; }
 :root:is([data-style="dark"], :has(#style [value="dark"]:checked)) { color-scheme: dark; }
 
 /* --- type: 18px base, ~1.25 ratio, nothing below 16px --- */

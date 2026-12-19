@@ -10,7 +10,7 @@
  */
 :root:is([data-style="xanga"], :has(#style [value="xanga"]:checked)) {
   /* A teenager's bedroom wall, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #1c1c3a;
   --text-2: #3a3a5c;
   --text-link: #8a0f52;

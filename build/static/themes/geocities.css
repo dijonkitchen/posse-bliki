@@ -10,7 +10,7 @@
  */
 :root:is([data-style="geocities"], :has(#style [value="geocities"]:checked)) {
   /* Netscape grey, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #000000;
   --text-2: #1f1f1f;
   --text-link: #0000cc;

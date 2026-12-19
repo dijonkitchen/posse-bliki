@@ -1,7 +1,8 @@
 # 2026-12-12 — Colour tokens written once, with light-dark()
 
 - Date: 2026-12-12
-- Status: Accepted
+- Status: Accepted; picking Light now sets `color-scheme: only light`,
+  by [2026-12-19-light-styles-stay-light](2026-12-19-light-styles-stay-light.md)
 - Decided by: JC, who replied "fix" to Claude's audit of the site
   against Chrome's Modern Web Guidance,
   which recommended this change and the one in its own PR for code blocks.

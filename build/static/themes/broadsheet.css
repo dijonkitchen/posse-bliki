@@ -14,7 +14,7 @@
  */
 :root:is([data-style="broadsheet"], :has(#style [value="broadsheet"]:checked)) {
   /* Salmon paper, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #33302e;
   --text-2: #4d4845;
   --text-link: #08505a;
