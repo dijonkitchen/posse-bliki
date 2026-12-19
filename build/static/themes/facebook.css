@@ -12,7 +12,7 @@
  */
 :root:is([data-style="facebook"], :has(#style [value="facebook"]:checked)) {
   /* The 2007 profile page, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #1c1e21;
   --text-2: #4b4f56;
   --text-link: #2d4373;

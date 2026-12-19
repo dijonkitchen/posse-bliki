@@ -11,7 +11,7 @@
  */
 :root:is([data-style="steel"], :has(#style [value="steel"]:checked)) {
   /* Brushed steel, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #15181b;
   --text-2: #2f353b;
   --text-link: #5e2100;

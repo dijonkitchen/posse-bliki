@@ -16,7 +16,7 @@
  */
 :root:is([data-style="doctor-who"], :has(#style [value="doctor-who"]:checked)) {
   /* The console room, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #12161d;
   --text-2: #363f4c;
   --text-link: #003b6f;

@@ -70,6 +70,10 @@ Each item is enforced by `tests/harness/design.rs`.
   Picking Light or Dark sets `color-scheme` to that scheme alone
   (ADR 2026-12-12-light-dark-colour-tokens). Rules use semantic tokens, not
   primitives.
+- **Light styles stay light.** Light and every light theme set
+  `color-scheme: only light`, so a browser that darkens light pages on its
+  own, such as Safari's Adaptive Dark Mode, leaves a picked light style as
+  drawn (ADR 2026-12-19-light-styles-stay-light).
 - **User preferences honoured.** The stylesheet follows the operating
   system's light or dark setting through `color-scheme`, and responds to
   `prefers-reduced-motion`, `prefers-contrast` and `forced-colors`.

@@ -12,7 +12,7 @@
  */
 :root:is([data-style="mid-century"], :has(#style [value="mid-century"]:checked)) {
   /* A 1958 living room, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #2b1d12;
   --text-2: #4a3626;
   --text-link: #0d4448;

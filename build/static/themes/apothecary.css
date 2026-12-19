@@ -12,7 +12,7 @@
  */
 :root:is([data-style="apothecary"], :has(#style [value="apothecary"]:checked)) {
   /* An aged paper label, always light. */
-  color-scheme: light;
+  color-scheme: only light;
   --text-1: #2a1d13;
   --text-2: #46331f;
   --text-link: #6e1a10;
