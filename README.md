@@ -31,18 +31,14 @@ AGENTS.md        Operating contract for any agent/human editing this repo
    The vault's `.obsidian/app.json` turns off wikilinks,
    makes new links relative paths,
    puts new notes in `content/notes/`,
+   starts each one from [`templates/new-note.md`](templates/new-note.md),
+   with an empty `title` and an unticked `published` box
+   (ADR 2026-12-26-built-in-new-note-template; needs Obsidian 1.16),
    and hides the code, specs, ADRs and templates from search and the graph
    (*Settings → Files and links*); keep it that way.
-2. The vault carries the Linter and Templater plugins, their code and their settings,
+2. The vault carries the Linter plugin, its code and its settings,
    so there is nothing to install;
    if Obsidian asks, turn on community plugins (*Settings → Community plugins*).
-   Templater starts each new note in `content/` from
-   [`templates/new-note.md`](templates/new-note.md):
-   an empty `title` and an unticked `published` box
-   (ADR 2026-11-27-new-note-template).
-   It keeps the switch that lets it act on new files on each device, not in git,
-   so turn it on once on each one:
-   *Settings → Templater → Trigger Templater on new file creation*.
    Five seconds after you stop typing in a note, and when you save it,
    Linter stamps `updated_at` with the current UTC time,
    and gives a note with no `created_at` the time its file was made
