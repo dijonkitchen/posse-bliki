@@ -87,7 +87,9 @@ cargo test --release --test harness design::focus   # tests whose name matches
 - No new dependencies without an ADR.
 - GitHub Actions are pinned to a full commit SHA with the version in a
   comment (`uses: actions/x@<sha> # v1.2.3`); Dependabot proposes bumps
-  (ADR 2026-10-14-supply-chain-pinned-actions).
+  (ADR 2026-10-14-supply-chain-pinned-actions), and CI's `dependabot-merge`
+  job merges them once every other CI job passes, so it must `need` each
+  new job (ADR 2026-12-26-dependabot-merge-job).
 - Notes link with relative Markdown paths (`[text](other-note.md)`), not
   wikilinks or site URLs, so links work on GitHub, in Obsidian and on the
   site (ADR 2026-10-16-relative-markdown-links).

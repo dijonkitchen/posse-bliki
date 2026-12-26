@@ -1,7 +1,8 @@
 # 2026-10-14 — Supply chain: SHA-pinned actions, least-privilege tokens
 
 - Date: 2026-10-14
-- Status: Accepted
+- Status: Accepted; Dependabot PRs merge once CI passes, with no person's review, by
+  [2026-12-26-dependabot-merge-job](2026-12-26-dependabot-merge-job.md)
 - Decided by: JC, asking how supply chain safety could be improved, then approving PR #17.
 
 ## Context
