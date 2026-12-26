@@ -2,8 +2,8 @@
 //! `updated_at` in the form the build reads, and only in notes
 //! (spec/content-schema.md, ADRs 2026-11-12-obsidian-stamps-updated-at and
 //! 2026-11-13-created-at), and start a new note from a template the build
-//! accepts (ADR 2026-11-27-new-note-template). The vault is the repo root,
-//! so its settings are the root `.obsidian/`.
+//! accepts (ADR 2026-12-26-built-in-new-note-template). The vault is the
+//! repo root, so its settings are the root `.obsidian/`.
 
 use std::fs;
 
@@ -92,37 +92,18 @@ fn linter_stamps_only_notes() {
     );
 }
 
-/// The template Templater writes into a new, empty note in `content/`.
+/// The template Obsidian writes into a new, blank note
+/// (Settings → Files and links → Default template for new notes).
 fn new_note_template() -> String {
-    let data = settings("plugins/templater-obsidian/data.json");
-    assert_eq!(
-        data.str_at("trigger_on_file_creation_mode"),
-        Some("folder"),
-        "new notes wouldn't get the template"
-    );
-    // Templater then runs nothing in any other new file, such as a note
-    // pulled from git that happens to contain `<% ... %>`.
-    assert_eq!(
-        data.get("only_trigger_for_matching_files"),
-        Some(&Json::Lit("true".to_string())),
-        "Templater would run commands in every new file"
-    );
-    let rules = data.get("folder_templates").map(Json::as_arr).unwrap_or_default();
-    let template = rules
-        .iter()
-        .find(|r| r.str_at("folder") == Some("content"))
-        .and_then(|r| r.str_at("template"))
-        .expect("no folder template for content/");
+    let app = settings("app.json");
+    let template = app
+        .str_at("newFileTemplate")
+        .expect("app.json sets no template for new notes");
     read_as_built(&repo().join(template))
 }
 
 #[test]
 fn a_new_note_starts_unticked_and_builds_once_ticked() {
-    let on = settings("community-plugins.json");
-    assert!(
-        on.as_arr().iter().any(|p| p.as_str() == Some("templater-obsidian")),
-        "community-plugins.json doesn't list templater-obsidian"
-    );
     let template = new_note_template();
     assert!(
         template.contains("\npublished: false\n"),

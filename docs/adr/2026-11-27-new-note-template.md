@@ -1,7 +1,8 @@
 # 2026-11-27 — A new note starts from a template, unpublished
 
 - Date: 2026-11-27
-- Status: Accepted; amends [2026-05-10-obsidian-as-editor-no-required-plugins](2026-05-10-obsidian-as-editor-no-required-plugins.md) (which plugins the vault carries)
+- Status: Accepted; amends [2026-05-10-obsidian-as-editor-no-required-plugins](2026-05-10-obsidian-as-editor-no-required-plugins.md) (which plugins the vault carries);
+  Templater is superseded by Obsidian's built-in setting, by [2026-12-26-built-in-new-note-template](2026-12-26-built-in-new-note-template.md)
 - Decided by: JC, who said "Yes" to a template
   so that a new note starts with `published: false`
   and its checkbox shows up right away on the phone,

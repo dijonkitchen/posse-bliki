@@ -12,5 +12,6 @@
     "target/",
     "templates/",
     "tests/"
-  ]
+  ],
+  "newFileTemplate": "templates/new-note.md"
 }
