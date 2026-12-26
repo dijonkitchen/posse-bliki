@@ -9,8 +9,11 @@
 
 ## Context
 
-Dependabot opens its PRs on the 1st of each month
-(`.github/dependabot.yml`: monthly, seven-day cooldown).
+Dependabot opens version updates on the 1st of each month,
+once a release has aged seven days (`.github/dependabot.yml`),
+and security updates as soon as an alert is raised.
+"The `cooldown` option is only available for *version* updates, not *security* updates"
+([GitHub: Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)).
 Since 2026-11-05 a scheduled Claude task was meant to merge them
 every Monday when CI was green.
 It ran once, as a test on 2026-11-05 (#49, #54, #70),
@@ -58,12 +61,16 @@ and Obsidian Git pushes each vault backup straight to main
 ## Consequences
 
 - A Dependabot PR merges about three minutes after it opens,
-  once CI is green. The release has still aged at least seven days.
+  once CI is green.
+  A version update's release has still aged at least seven days.
+  A security update's hasn't: it can land minutes after the fix is released,
+  where the weekly review would have merged it within a week.
 - No person reads a bump before it merges; CI is the review.
   An action's SHA still changes only through a PR,
   but that PR is checked by CI, not by a person
   (ADR 2026-10-14-supply-chain-pinned-actions said "a reviewed PR").
-  The seven-day cooldown stays the guard against a hijacked release.
+  For version updates the seven-day cooldown stays the guard
+  against a hijacked release; a security update has only CI.
 - A PR whose CI fails stays open, and nothing retries it.
   The weekly web developments scan reports Dependabot PRs
   older than a week.
@@ -93,6 +100,9 @@ and Obsidian Git pushes each vault backup straight to main
   which would block Obsidian Git's backups unless JC bypassed them.
 - **Merge by hand.** No code, a few PRs on the 1st of each month,
   but it depends on remembering, which is what the review was for.
+- **Leave security updates for a person.** A hijacked fix would get a look,
+  but every real fix would wait for someone to merge it,
+  the wait this change removes.
 - **Also wait for Socket Security.** It flags malicious npm releases,
   but CI would depend on a third-party app's check name
   and have to poll for its result.

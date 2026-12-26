@@ -113,6 +113,7 @@ fn dependabot_merge_waits_for_every_ci_job() {
     let jobs_text = ci.split_once("\njobs:\n").expect("ci.yml has jobs").1;
     let jobs: Vec<&str> = jobs_text
         .lines()
+        .map(|l| l.split('#').next().unwrap().trim_end())
         .filter(|l| l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':'))
         .map(|l| l.trim().trim_end_matches(':'))
         .collect();
@@ -143,8 +144,25 @@ fn dependabot_merge_waits_for_every_ci_job() {
         "dependabot-merge must need every other CI job; add: {}",
         missing.join(", ")
     );
-    assert!(
-        merge.contains("github.event.pull_request.user.login == 'dependabot[bot]'"),
-        "dependabot-merge must run only on PRs Dependabot opened"
+    // The whole guard, so loosening any part of it (always() for success(),
+    // `||` for `&&`, dropping the author or repository check) fails here.
+    let mut lines = merge.lines().skip_while(|l| !l.starts_with("    if:"));
+    let first = lines.next().expect("dependabot-merge has a job-level if");
+    let first = first.trim_start().trim_start_matches("if:").trim();
+    let guard = if first == ">-" {
+        lines
+            .take_while(|l| l.starts_with("      "))
+            .map(str::trim)
+            .collect::<Vec<_>>()
+            .join(" ")
+    } else {
+        first.to_string()
+    };
+    assert_eq!(
+        guard,
+        "success() && github.event_name == 'pull_request' \
+         && github.event.pull_request.user.login == 'dependabot[bot]' \
+         && github.event.pull_request.head.repo.full_name == github.repository",
+        "dependabot-merge must run only after every job passed, on PRs Dependabot opened in this repository"
     );
 }
