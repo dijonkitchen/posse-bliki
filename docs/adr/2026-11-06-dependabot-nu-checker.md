@@ -1,7 +1,9 @@
 # 2026-11-06 — Dependabot proposes Nu HTML Checker updates
 
 - Date: 2026-11-06
-- Status: Accepted (JC chose "Merge #73, then track Nu checker", 2026-11-06)
+- Status: Accepted (JC chose "Merge #73, then track Nu checker", 2026-11-06);
+  CI merges these PRs, not a weekly review, since
+  [2026-12-26-dependabot-merge-job](2026-12-26-dependabot-merge-job.md)
 - Decided by: JC, asking whether any other dependency was missing from
   Dependabot after [ADR 2026-11-05-dependabot-lighthouse-updates](2026-11-05-dependabot-lighthouse-updates.md).
 - Supersedes: how [2026-10-11-nu-html-checker-in-ci](2026-10-11-nu-html-checker-in-ci.md)

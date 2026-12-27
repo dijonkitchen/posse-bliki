@@ -127,3 +127,29 @@ jobs:
         env:
           RESULT: ${{ needs.lighthouse-page.result }}
         run: test "$RESULT" = success
+
+  dependabot-merge:
+    # Squash-merges a Dependabot PR once every other job here has passed,
+    # so dependency updates land without anyone having to remember them
+    # (ADR 2026-12-26-dependabot-merge-job). It runs no repository code.
+    # `needs` lists every job, so a check added later is waited for too;
+    # tests/harness/supply_chain.rs keeps it that way.
+    needs: [test, html, lighthouse-pages, lighthouse-page, lighthouse]
+    if: >-
+      success()
+      && github.event_name == 'pull_request'
+      && github.event.pull_request.user.login == 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # --match-head-commit refuses the merge if Dependabot pushed again
+      # after this run started, so only the commit CI checked lands.
+      - name: Squash-merge the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge --squash --match-head-commit "$HEAD_SHA" "$PR_URL"

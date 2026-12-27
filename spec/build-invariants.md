@@ -28,6 +28,10 @@ Tested by running the build with no network and verifying success.
   own `scripts/<tool>/package-lock.json`, installed with `npm ci
   --ignore-scripts`, and listed in `.github/dependabot.yml` so updates are
   proposed (ADR 2026-11-06-dependabot-nu-checker).
+- CI's `dependabot-merge` job squash-merges a PR Dependabot opened
+  only after every other CI job has passed, so an update lands without
+  waiting on anyone, and never ahead of a check
+  (ADR 2026-12-26-dependabot-merge-job).
 
 Tested by `tests/harness/supply_chain.rs` (all but the token rule).
 

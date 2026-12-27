@@ -1,6 +1,7 @@
 //! Supply chain (spec/build-invariants.md, ADR 2026-10-06-rust-build-zero-dependencies, ADR 2026-10-14-supply-chain-pinned-actions): no crates,
-//! every GitHub Action pinned to a full commit SHA, no `-latest` runners, and
-//! Dependabot watching every npm lockfile (ADR 2026-11-06-dependabot-nu-checker).
+//! every GitHub Action pinned to a full commit SHA, no `-latest` runners,
+//! Dependabot watching every npm lockfile (ADR 2026-11-06-dependabot-nu-checker),
+//! and Dependabot PRs merged only after every CI job (ADR 2026-12-26-dependabot-merge-job).
 
 use std::path::Path;
 
@@ -101,5 +102,67 @@ fn dependabot_watches_every_npm_lockfile() {
         missing.is_empty(),
         "add an npm entry to .github/dependabot.yml for:\n{}",
         missing.join("\n")
+    );
+}
+
+#[test]
+fn dependabot_merge_waits_for_every_ci_job() {
+    // The merge job lands Dependabot PRs on its own, so it must wait for
+    // every check in CI, including any added later.
+    let ci = std::fs::read_to_string(repo().join(".github/workflows/ci.yml")).unwrap();
+    let jobs_text = ci.split_once("\njobs:\n").expect("ci.yml has jobs").1;
+    let jobs: Vec<&str> = jobs_text
+        .lines()
+        .map(|l| l.split('#').next().unwrap().trim_end())
+        .filter(|l| l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':'))
+        .map(|l| l.trim().trim_end_matches(':'))
+        .collect();
+    // The job's own lines: everything indented under `  dependabot-merge:`.
+    let merge: Vec<&str> = jobs_text
+        .split("\n  dependabot-merge:\n")
+        .nth(1)
+        .expect("ci.yml has a dependabot-merge job")
+        .lines()
+        .take_while(|l| l.is_empty() || l.starts_with("   "))
+        .collect();
+    let merge = merge.join("\n");
+    let needs: Vec<&str> = merge
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("needs: ["))
+        .expect("dependabot-merge lists its needs as [a, b]")
+        .trim_end_matches(']')
+        .split(',')
+        .map(str::trim)
+        .collect();
+    let missing: Vec<&str> = jobs
+        .iter()
+        .copied()
+        .filter(|j| *j != "dependabot-merge" && !needs.contains(j))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "dependabot-merge must need every other CI job; add: {}",
+        missing.join(", ")
+    );
+    // The whole guard, so loosening any part of it (always() for success(),
+    // `||` for `&&`, dropping the author or repository check) fails here.
+    let mut lines = merge.lines().skip_while(|l| !l.starts_with("    if:"));
+    let first = lines.next().expect("dependabot-merge has a job-level if");
+    let first = first.trim_start().trim_start_matches("if:").trim();
+    let guard = if first == ">-" {
+        lines
+            .take_while(|l| l.starts_with("      "))
+            .map(str::trim)
+            .collect::<Vec<_>>()
+            .join(" ")
+    } else {
+        first.to_string()
+    };
+    assert_eq!(
+        guard,
+        "success() && github.event_name == 'pull_request' \
+         && github.event.pull_request.user.login == 'dependabot[bot]' \
+         && github.event.pull_request.head.repo.full_name == github.repository",
+        "dependabot-merge must run only after every job passed, on PRs Dependabot opened in this repository"
     );
 }
